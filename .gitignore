@@ -39,6 +39,9 @@ yarn-debug.log*
 # Security gate generated reports (never commit raw audit outputs)
 security-reports/
 
+# Graphify local knowledge graph cache
+graphify-out/
+
 # OS & editor artifacts
 .DS_Store
 Thumbs.db
