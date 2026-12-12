@@ -58,6 +58,6 @@ This project uses the **Elephant-Goldfish Model (EGM)** for specification-driven
 
 ## Git & Security Harness
 
-- **Branching & PRs:** Never commit directly to `main` unless explicitly asked. Create a descriptive branch (`feat/...`, `fix/...`, `refactor/...`, `chore/...`), use English Conventional Commits, and merge via Pull Request.
+- **Branching & PRs:** Never commit directly to `main` unless explicitly asked. Before starting any new roadmap stage, feature, fix, or refactor, always sync `main` first (`git checkout main && git pull --ff-only origin main`) and create a fresh descriptive branch directly from updated `main` (`feat/...`, `fix/...`, `refactor/...`, `chore/...`) — never branch off a previous or unmerged feature branch unless explicitly requested. Use English Conventional Commits and merge via Pull Request.
 - **Pre-push security gate:** `.git/hooks/pre-push` runs `security-gate` before every push. Never bypass it with `--no-verify` or `-n`, and never set `SECURITY_GATE_SKIP=1` without explicit user instruction.
 - **Handling blocks:** If `security-gate` blocks a push, read `security-reports/report.md`, fix every `CRITICAL` and `HIGH` finding at its root cause (or ask the user before adding a time-bounded `[[exceptions]]` entry to `.security-gate.toml`), commit the fixes, and retry.
