@@ -1,18 +1,18 @@
 # OPTCG Home — Roadmap
 
-Plataforma pessoal para One Piece Card Game: análise de decks, simulação, registro de partidas, coleção/preços e meta — tudo sobre um **core compartilhado** (banco de cartas + decks + coleção).
+Plataforma pessoal para One Piece Card Game: análise de decks, simulação, registro de partidas, coleção/preços e meta — tudo sobre um **core compartilhado** (banco de cartas + formatos + decks, com coleção adicionada na Etapa 4).
 
 ```
                     ┌─────────────────────────────┐
                     │   CORE: Banco de Cartas      │
-                    │ sets, cartas, leaders, cores │
-                    │ custo, poder, counter, trigger│
+                    │ sets, cartas, printings,     │
+                    │ formatos e banlists          │
                     └──────────────┬──────────────┘
                                    │
                     ┌──────────────┴──────────────┐
-                    │   CORE: Decks & Coleção      │
-                    │ import/export de decklist,   │
-                    │ versões de deck, inventário  │
+                    │   CORE: Decks & Impressões   │
+                    │ import/export canônico,      │
+                    │ versões imutáveis, artes     │
                     └──────────────┬──────────────┘
         ┌──────────┬───────────────┼───────────────┬──────────┐
         ▼          ▼               ▼               ▼          ▼
@@ -27,51 +27,48 @@ Plataforma pessoal para One Piece Card Game: análise de decks, simulação, reg
 | Camada | Escolha | Observação |
 |---|---|---|
 | Linguagem | Python 3.12 + `uv` | Mesmo padrão do `optcg-knowledge` |
-| API | FastAPI | |
-| Banco | SQLite no MVP → Postgres depois | SQLAlchemy/SQLModel + Alembic para facilitar a migração |
-| Cálculo | `scipy` (hipergeométrica), `numpy` (simulação) | |
-| Scraping | `httpx` + `selectolax`/`BeautifulSoup` | Respeitar robots.txt e rate limit |
+| API | FastAPI | Contratos tipados com Pydantic v2 |
+| Banco | SQLite no MVP → Postgres depois | SQLAlchemy 2.0 puro + Alembic (schema portável com `Uuid`, `JSON` e constraints nomeadas) |
+| Cálculo | `scipy` (hipergeométrica), `numpy` (simulação) | Etapas 1 e 2 |
+| Ingestão & Scraping | `httpx` + `tarfile` (catálogo) / `selectolax` (preços/meta) | Respeitar robots.txt e rate limit |
 | Jobs | APScheduler (ou cron) | Preços e meta |
-| Frontend | Next.js (PWA) | Registro de partidas pelo celular |
-| Qualidade | `ruff`, `pytest`, GitHub Actions | |
+| Frontend | Next.js 15 (App Router + PWA) + Tailwind CSS v4 + `shadcn/ui` | Registro de partidas pelo celular na Etapa 3 |
+| Qualidade | `ruff`, `pytest`, ESLint, TypeScript (`strict`), GitHub Actions | CI 100% offline com golden fixtures |
 
-**Reaproveitar o `optcg-knowledge`** (`../optcg-knowledge`): ele já ingere cartas canônicas do `punk-records` (com `card_id` canônico tipo `OP05-119`) e a banlist oficial. Decidir entre:
-- (a) ler o `data/optcg.db` dele como fonte de cartas/legalidade, ou
-- (b) extrair o ingestor de cartas para um pacote compartilhado.
+**Decisão de ingestão (Etapa 0):** o `optcg-home` é autocontido e ingere o catálogo diretamente do tarball único de `buhbbl/punk-records` (`main.tar.gz`) via `optcg-home sync-cards`, sem acoplamento ao arquivo local `../optcg-knowledge/data/optcg.db`. Regras de formato (`Standard Regulation` e `Extra Regulation`) e banlists vivem em manifestos JSON imutáveis versionados em `backend/data/formats/` carregados via `optcg-home sync-formats`.
 
-> Imagens das cartas: guardar só `image_url` apontando para a fonte; não hospedar a arte (propriedade da Bandai).
+> Imagens das cartas: guardar só `image_url` apontando para a fonte; não hospedar, baixar ou fazer proxy via `/_next/image` (propriedade da Bandai).
 
 ---
 
 ## Etapa 0 — Core (fundação)
 
-**Objetivo:** ter cartas e decks no banco, com import/export funcionando.
+**Objetivo:** ter cartas (com múltiplas impressões), formatos versionados e decks no banco, com import/export canônico, alocação de artes e validação dinâmica funcionando.
 
 ### Setup
-- [ ] Criar repo `optcg-home` (git init, `.gitignore`, LICENSE, README)
-- [ ] Estrutura monorepo: `backend/` (FastAPI) e `frontend/` (Next.js)
-- [ ] `uv init` no backend, `ruff` + `pytest` configurados
-- [ ] CI no GitHub Actions (lint + testes)
+- [x] Criar repo `optcg-home` (git init, `.gitignore`, `LICENSE`, `README.md`)
+- [x] Estrutura monorepo: `backend/` (FastAPI) e `frontend/` (Next.js 15)
+- [x] `uv` no backend, `ruff` + `pytest` (com cobertura por branch) configurados
+- [x] CI no GitHub Actions offline (lint + migrações + testes backend; lint + typecheck + build frontend)
 
-### Banco de cartas
-- [ ] Decidir integração com `optcg-knowledge` (opção a ou b acima)
-- [ ] Modelo `Card`: `card_id`, `name`, `set_code`, `category` (Leader/Character/Event/Stage), `colors[]`, `cost`, `power`, `counter`, `life` (leader), `attributes`, `types[]` (ex: Straw Hat Crew), `trigger` (bool + texto), `effect_text`, `rarity`, `image_url`
-- [ ] Modelo `Set`: `code`, `name`, `release_date`
-- [ ] Comando de sync de cartas (idempotente)
-- [ ] Legalidade: banlist/restrições (vindo do `optcg-knowledge`)
+### Banco de cartas & Formatos
+- [x] Decidir integração de catálogo: ingestão direta autocontida de `buhbbl/punk-records` (tarball único) + manifestos JSON versionados em `backend/data/formats/`
+- [x] Schema portável de 10 tabelas (`sets`, `cards`, `card_printings`, `sync_runs`, `formats`, `format_rulesets`, `decks`, `deck_versions`, `deck_cards`, `deck_printing_preferences`)
+- [x] Separação `Card` (identidade mecânica canônica, `block_icons`, `max_copies_override` CR 5-1-2-4) + `CardPrinting` (múltiplas artes/raridades/reprints com `is_active` soft-deprecation) + `Set`
+- [x] Comandos CLI idempotentes `optcg-home sync-cards` e `optcg-home sync-formats` com auditoria em `sync_runs`
+- [x] Legalidade dinâmica por formato (`Standard Regulation` e `Extra Regulation`) com snapshots append-only em `format_rulesets`
 
-### Decks
-- [ ] Modelo `Deck` (nome, leader, notas) e `DeckVersion` (snapshot imutável da lista, com data)
-- [ ] Modelo `DeckCard`: `deck_version_id`, `card_id`, `quantity`
-- [ ] Parser de decklist: formato texto `4xOP01-016` (OPTCGSim/Egman) e variações
-- [ ] Validação: 1 leader, 50 cartas, máx. 4 cópias, cores compatíveis com o leader, banlist
-- [ ] Export de decklist no mesmo formato
-- [ ] Endpoints: CRUD de deck, nova versão, diff entre versões
+### Decks & UI da Etapa 0
+- [x] Modelos `Deck`, `DeckVersion` (snapshot mecânico imutável), `DeckCard` (incluindo Leader) e `DeckPrintingPreference` (alocação cosmética de artes mistas projetada em leitura)
+- [x] Parser de decklist: formato texto `4xOP01-016` (OPTCGSim/Egman) e variações da comunidade, com erros por linha 1-based e limites de entrada
+- [x] Validação dinâmica em 3 camadas: bloqueia salvamento apenas em erros de parse / `card_id` desconhecido / catálogo vazio; permite salvar rascunhos fora das regras (`is_legal = false`, `is_analysis_ready`) sinalizando todas as violações estruturais e de formato (rotação de bloco, banlist, restrições, pair bans)
+- [x] Export canônico determinístico (Leader primeiro, ordenado por `card_id`) com round-trip exato
+- [x] Endpoints REST: `/health`, `/api/v1/status`, `/api/v1/formats`, `/api/v1/decklists/parse`, CRUD de `/api/v1/decks`, `/versions`, `/printings`, `/export` e `/diff`
+- [x] Tela inicial de página única (`/`) para colar lista → ver cartas/legalidade → dividir artes por impressão → salvar → exportar/copiar
 
-### Coleção (modelo base, usado na etapa 4)
-- [ ] Modelo `CollectionItem`: `card_id`, `quantity`, `condition`, `language`, `purchase_price`, `purchase_date`
+> **Nota sobre Coleção:** `CollectionItem` foi adiado para a **Etapa 4** (Coleção & preços) para evitar tabelas sem consumidor na Etapa 0, já aproveitando o split `Card` / `CardPrinting` pronto desde a Etapa 0.
 
-**Pronto quando:** consigo colar uma decklist, ela é validada, salva como versão e exportada de volta igual.
+**Pronto quando:** consigo colar uma decklist, ela é validada dinamicamente por formato, posso dividir artes entre impressões, salvar como versão (inclusive rascunhos ilegais) e exportar de volta igual.
 
 ---
 
@@ -95,7 +92,7 @@ Plataforma pessoal para One Piece Card Game: análise de decks, simulação, reg
 
 ### Interface
 - [ ] Tela: colar lista → painel com gráficos + calculadora de probabilidade
-- [ ] Comparar duas versões do deck lado a lado
+- [ ] Listagem de decks salvos, histórico de versões e comparação lado a lado (diff visual + deltas de estatísticas)
 
 **Pronto quando:** uso nos meus próprios decks antes de um torneio.
 
@@ -137,10 +134,13 @@ Plataforma pessoal para One Piece Card Game: análise de decks, simulação, reg
 
 **Objetivo:** tratar a coleção como portfólio e controlar o gasto no hobby.
 
+### Modelo de Coleção (base sobre `Card` / `CardPrinting`)
+- [ ] Modelo `CollectionItem`: `card_id`, `printing_id`, `quantity`, `condition`, `language`, `purchase_price`, `purchase_date`
+
 ### Preços
 - [ ] Escolher fonte(s): Liga One Piece (BRL) e/ou TCGplayer/Cardmarket
 - [ ] Scraper/cliente com cache e rate limit
-- [ ] Tabela `PriceSnapshot`: `card_id`, `source`, `price`, `currency`, `captured_at` (série temporal)
+- [ ] Tabela `PriceSnapshot`: `card_id`, `printing_id`, `source`, `price`, `currency`, `captured_at` (série temporal)
 - [ ] Job diário de atualização
 
 ### Coleção

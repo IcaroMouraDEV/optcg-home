@@ -1,0 +1,38 @@
+[
+  {
+    "id": "569101",
+    "raw_title": "BOOSTER PACK -ROMANCE DAWN- [OP-01]",
+    "title_parts": {
+      "prefix": "BOOSTER PACK",
+      "title": "ROMANCE DAWN",
+      "label": "OP-01"
+    }
+  },
+  {
+    "id": "569105",
+    "raw_title": "BOOSTER PACK -AWAKENING OF THE NEW ERA- [OP-05]",
+    "title_parts": {
+      "prefix": "BOOSTER PACK",
+      "title": "AWAKENING OF THE NEW ERA",
+      "label": "OP-05"
+    }
+  },
+  {
+    "id": "569301",
+    "raw_title": "PREMIUM BOOSTER -ONE PIECE CARD THE BEST- [PRB-01]",
+    "title_parts": {
+      "prefix": "PREMIUM BOOSTER",
+      "title": "ONE PIECE CARD THE BEST",
+      "label": "PRB-01"
+    }
+  },
+  {
+    "id": "569901",
+    "raw_title": "Promotion card",
+    "title_parts": {
+      "prefix": null,
+      "title": "Promotion card",
+      "label": null
+    }
+  }
+]

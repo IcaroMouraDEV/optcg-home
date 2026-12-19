@@ -19,6 +19,7 @@ node_modules/
 out/
 .vercel/
 *.tsbuildinfo
+frontend/next-env.d.ts
 npm-debug.log*
 pnpm-debug.log*
 yarn-debug.log*

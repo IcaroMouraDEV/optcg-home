@@ -1,0 +1,19 @@
+[
+  {
+    "id": "P-001",
+    "pack_id": "569901",
+    "name": "Monkey.D.Luffy",
+    "category": "Character",
+    "colors": ["Red"],
+    "cost": 6,
+    "power": 7000,
+    "counter": "-",
+    "attributes": ["Strike"],
+    "types": ["Supernovas", "Straw Hat Crew"],
+    "trigger": "-",
+    "effect": "[DON!! x2] This Character gains [Rush].",
+    "rarity": "P",
+    "block_number": null,
+    "img_full_url": "https://en.onepiece-cardgame.com/images/cardlist/card/P-001.png"
+  }
+]

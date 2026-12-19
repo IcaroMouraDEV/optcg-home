@@ -1,0 +1,16 @@
+{
+  "format_code": "standard",
+  "name": "Standard Regulation",
+  "description": "Official rotating format using active Block Icons.",
+  "version_label": "2026-04-01",
+  "effective_from": "2026-04-01T00:00:00Z",
+  "allowed_block_icons": [2, 3, 4],
+  "rotation_exempt_card_ids": [],
+  "card_restrictions": [
+    {"card_id": "OP02-117", "max_copies": 0},
+    {"card_id": "OP05-041", "max_copies": 0},
+    {"card_id": "OP06-086", "max_copies": 0},
+    {"card_id": "ST06-015", "max_copies": 0}
+  ],
+  "pair_bans": []
+}
